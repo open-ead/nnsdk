@@ -38,11 +38,18 @@ Result InitializeAudioRendererConfig(nn::audio::AudioRendererConfig* outConfig,
 Result OpenAudioRenderer(nn::audio::AudioRendererHandle* outHandle,
                          nn::audio::AudioRendererParameter const& inParameter, void* workBuffer,
                          size_t workBufferSize);
+Result OpenAudioRenderer(nn::audio::AudioRendererHandle* outHandle, os::SystemEvent* systemEvent,
+                         const nn::audio::AudioRendererParameter& inParameter, void* workBuffer,
+                         size_t workBufferSize);
 void CloseAudioRenderer(nn::audio::AudioRendererHandle handle);
 Result StartAudioRenderer(nn::audio::AudioRendererHandle handle);
 Result StopAudioRenderer(nn::audio::AudioRendererHandle handle);
 Result RequestUpdateAudioRenderer(nn::audio::AudioRendererHandle handle,
                                   nn::audio::AudioRendererConfig const* config);
+Result ExecuteAudioRendererRendering(nn::audio::AudioRendererHandle handle);
+Result SetAudioRendererRenderingTimeLimit(nn::audio::AudioRendererHandle handle,
+                                          int32_t limitPercent);
+int32_t GetAudioRendererRenderingTimeLimit(nn::audio::AudioRendererHandle handle);
 
 // Audio Renderer MemoryPool APIs
 bool IsMemoryPoolAttached(nn::audio::MemoryPoolType const* pool);
@@ -53,7 +60,7 @@ bool AcquireMemoryPool(nn::audio::AudioRendererConfig* config, nn::audio::Memory
 void ReleaseMemoryPool(nn::audio::AudioRendererConfig* config, nn::audio::MemoryPoolType* pool);
 void* GetMemoryPoolAddress(nn::audio::MemoryPoolType const* pool);
 size_t GetMemoryPoolSize(nn::audio::MemoryPoolType const* pool);
-MemoryPoolState GetMemoryPoolState(nn::audio::MemoryPoolType const* pool);
+MemoryPoolType::State GetMemoryPoolState(const nn::audio::MemoryPoolType* pool);
 
 // Audio Renderer Effect APIs
 void SetDelayInputOutput(nn::audio::DelayType* delay, int8_t const* input, int8_t const* output,
@@ -79,7 +86,7 @@ void RemoveAux(nn::audio::AudioRendererConfig* config, nn::audio::AuxType* aux,
 void SetAuxEnabled(nn::audio::AuxType* aux, bool enable);
 void SetAuxInputOutput(nn::audio::AuxType* aux, int8_t const* input, int8_t const* output,
                        int32_t count);
-bool IsAuxRemovable(nn::audio::AuxType* aux);
+bool IsAuxRemovable(const nn::audio::AuxType* aux);
 int32_t GetAuxSampleCount(nn::audio::AuxType const* aux);
 int32_t GetAuxSampleRate(nn::audio::AuxType const* aux);
 int32_t ReadAuxSendBuffer(nn::audio::AuxType* aux, int32_t* buffer, int32_t count);
@@ -98,6 +105,10 @@ Result AddDeviceSink(nn::audio::AudioRendererConfig* config, nn::audio::DeviceSi
 void RemoveDeviceSink(nn::audio::AudioRendererConfig* config, nn::audio::DeviceSinkType* sink,
                       nn::audio::FinalMixType* mix);
 uint32_t GetSinkNodeId(nn::audio::DeviceSinkType const* sink);
+
+void SetDownMixParameter(DeviceSinkType* sink,
+                         const DeviceSinkType::DownMixParameter* downMixParameter);
+void SetDownMixParameterEnabled(DeviceSinkType* sink, bool isEnabled);
 
 Result AddCircularBufferSink(nn::audio::AudioRendererConfig* config,
                              nn::audio::CircularBufferSinkType* sink, nn::audio::FinalMixType* mix,
@@ -120,10 +131,12 @@ bool AcquireFinalMix(nn::audio::AudioRendererConfig* config, nn::audio::FinalMix
 bool AcquireSubMix(nn::audio::AudioRendererConfig* config, nn::audio::SubMixType* mix,
                    int32_t sampleRate, int32_t bufferCount);
 void ReleaseSubMix(nn::audio::AudioRendererConfig* config, nn::audio::SubMixType* mix);
+void ReleaseFinalMix(nn::audio::AudioRendererConfig* config, nn::audio::FinalMixType* mix);
 void SetSubMixDestination(nn::audio::AudioRendererConfig* config, nn::audio::SubMixType* source,
                           nn::audio::FinalMixType* destination);
 void SetSubMixDestination(nn::audio::AudioRendererConfig* config, nn::audio::SubMixType* source,
                           nn::audio::SubMixType* destination);
+void SetSubMixVolume(nn::audio::SubMixType* source, float volume);
 void SetSubMixMixVolume(nn::audio::SubMixType* source, nn::audio::FinalMixType* destination,
                         float volume, int32_t sourceIndex, int32_t destinationIndex);
 void SetSubMixMixVolume(nn::audio::SubMixType* source, nn::audio::SubMixType* destination,
@@ -131,10 +144,10 @@ void SetSubMixMixVolume(nn::audio::SubMixType* source, nn::audio::SubMixType* de
 uint32_t GetSubMixNodeId(nn::audio::SubMixType const* mix);
 
 // Audio Renderer Voice APIs
-Result AcquireVoiceSlot(nn::audio::AudioRendererConfig* config, nn::audio::VoiceType* voice,
-                        int32_t sampleRate, int32_t channelCount,
-                        nn::audio::SampleFormat sampleFormat, int32_t priority, void const* buffer,
-                        size_t bufferSize);
+bool AcquireVoiceSlot(nn::audio::AudioRendererConfig* config, nn::audio::VoiceType* voice,
+                      int32_t sampleRate, int32_t channelCount,
+                      nn::audio::SampleFormat sampleFormat, int32_t priority, void const* buffer,
+                      size_t bufferSize);
 void ReleaseVoiceSlot(nn::audio::AudioRendererConfig* config, nn::audio::VoiceType* voice);
 bool IsVoiceValid(nn::audio::VoiceType const* voice);
 bool IsVoiceDroppedFlagOn(nn::audio::VoiceType const* voice);
