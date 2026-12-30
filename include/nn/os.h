@@ -14,30 +14,12 @@
 #include <nn/os/os_MessageQueue.h>
 #include <nn/os/os_Mutex.h>
 #include <nn/os/os_MutexTypes.h>
+#include <nn/os/os_SystemEvent.h>
 #include <nn/os/os_ThreadCommon.h>
 #include <nn/os/os_ThreadTypes.h>
 #include <nn/os/os_TickTypes.h>
 
 namespace nn::os {
-
-namespace detail {
-
-struct InterProcessEventType {
-    enum State {
-        State_NotInitialized = 0,
-        State_Initialized = 1,
-    };
-
-    nn::os::detail::InterProcessEventType* _x0;
-    nn::os::detail::InterProcessEventType* _x8;
-    bool shouldAutoClear;
-    uint8_t state;
-    bool isReadableHandleManaged;
-    bool isWritableHandleManaged;
-    uint32_t readableHandle;
-    uint32_t writableHandle;
-};
-}  // namespace detail
 
 struct LightEventType {
     std::aligned_storage_t<0xc, 4> storage;
@@ -47,23 +29,6 @@ struct ConditionVariableType {};
 
 struct SemaphoreType {
     std::aligned_storage_t<0x28, 8> storage;
-};
-
-struct SystemEventType {
-    enum State {
-        State_NotInitialized = 0,
-        State_InitializedAsEvent = 1,
-        State_InitializedAsInterProcessEvent = 2,
-    };
-
-    union {
-        nn::os::EventType event;
-        nn::os::detail::InterProcessEventType interProcessEvent;
-    };
-    uint8_t state;
-};
-struct SystemEvent {
-    SystemEventType m_SystemEventType;
 };
 
 // ARG
