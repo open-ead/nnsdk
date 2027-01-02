@@ -2,6 +2,8 @@
 
 #include <cstddef>
 
+#include <nn/util.h>
+
 #include <nn/audio/audio_BehaviorManager.h>
 #include <nn/audio/audio_Common.h>
 #include <nn/audio/audio_EffectManager.h>
@@ -26,9 +28,16 @@ enum AudioRendererExecutionMode {
 
 struct AudioRendererHandle {
     void* _handle;
+    // XXX: Might be inaccurate. _context gets added sometime after S2 1.6.0 and before SMO 3.5.1
+#if NN_SDK_VER >= NN_MAKE_VER(2, 0, 0)
     void* _context;
+#endif
 };
+#if NN_SDK_VER < NN_MAKE_VER(2, 0, 0)
+static_assert(sizeof(AudioRendererHandle) == 0x8);
+#else
 static_assert(sizeof(AudioRendererHandle) == 0x10);
+#endif
 
 struct AudioRendererParameter {
     int32_t sampleRate;
