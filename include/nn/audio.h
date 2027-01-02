@@ -62,15 +62,42 @@ void* GetMemoryPoolAddress(nn::audio::MemoryPoolType const* pool);
 size_t GetMemoryPoolSize(nn::audio::MemoryPoolType const* pool);
 MemoryPoolType::State GetMemoryPoolState(const nn::audio::MemoryPoolType* pool);
 
-// Audio Renderer Effect APIs
-void SetDelayInputOutput(nn::audio::DelayType* delay, int8_t const* input, int8_t const* output,
+// Audio Renderer Delay APIs
+size_t GetRequiredBufferSizeForDelay(nn::TimeSpan delayTime, int32_t sampleRate,
+                                     int32_t channelCount);
+Result AddDelay(nn::audio::AudioRendererConfig* config, nn::audio::DelayType* delay, void* buffer,
+                size_t bufferSize, nn::audio::FinalMixType* mix, nn::TimeSpan delayTimeMax,
+                int32_t channelCount);
+Result AddDelay(nn::audio::AudioRendererConfig* config, nn::audio::DelayType* delay, void* buffer,
+                size_t bufferSize, nn::audio::SubMixType* mix, nn::TimeSpan delayTimeMax,
+                int32_t channelCount);
+void RemoveDelay(nn::audio::AudioRendererConfig* config, nn::audio::DelayType* delay,
+                 nn::audio::FinalMixType* mix);
+void RemoveDelay(nn::audio::AudioRendererConfig* config, nn::audio::DelayType* delay,
+                 nn::audio::SubMixType* mix);
+bool IsDelayRemovable(const nn::audio::DelayType* delay);
+bool IsDelayEnabled(const nn::audio::DelayType* delay);
+void GetDelayInputOutput(const nn::audio::DelayType* delay, int8_t* input, int8_t* output,
+                         int32_t inputCount, int32_t outputCount);
+void SetDelayInputOutput(nn::audio::DelayType* delay, const int8_t* input, const int8_t* output,
                          int32_t count);
-void* RemoveDelay(nn::audio::AudioRendererConfig* config, nn::audio::DelayType* delay,
-                  nn::audio::FinalMixType* mix);
-void* RemoveDelay(nn::audio::AudioRendererConfig* config, nn::audio::DelayType* delay,
-                  nn::audio::SubMixType* mix);
-bool IsDelayRemovable(nn::audio::DelayType* delay);
+TimeSpan GetDelayTimeMax(const nn::audio::DelayType* delay);
+TimeSpan GetDelayTime(const nn::audio::DelayType* delay);
+void SetDelayTime(nn::audio::DelayType* delay, TimeSpan delayTime);
+int32_t GetDelayChannelCountMax(const nn::audio::DelayType* delay);
+float GetDelayFeedbackGain(const nn::audio::DelayType* delay);
+void SetDelayFeedbackGain(nn::audio::DelayType* delay, float feedbackGain);
+float GetDelayDryGain(const nn::audio::DelayType* delay);
+void SetDelayDryGain(nn::audio::DelayType* delay, float dryGain);
+float GetDelayInGain(const nn::audio::DelayType* delay);
+void SetDelayInGain(nn::audio::DelayType* delay, float inGain);
+float GetDelayChannelSpread(const nn::audio::DelayType* delay);
+void SetDelayChannelSpread(nn::audio::DelayType* delay, float channelSpread);
+float GetDelayLowPassAmount(const nn::audio::DelayType* delay);
+void SetDelayLowPassAmount(nn::audio::DelayType* delay, float lowPassAmount);
+void SetDelayEnabled(nn::audio::DelayType* delay, bool isEnabled);
 
+// Audio Renderer Effect APIs
 size_t GetRequiredBufferSizeForAuxSendReturnBuffer(nn::audio::AudioRendererParameter const* config,
                                                    int32_t mixBufferFrameCount,
                                                    int32_t channelCount);
