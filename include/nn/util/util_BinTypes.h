@@ -1,5 +1,6 @@
 #pragma once
 
+#include <nn/util.h>
 #include <nn/util/util_BytePtr.h>
 #include <nn/util/util_StringView.h>
 
@@ -11,7 +12,16 @@ constexpr uint32_t MakeSignature(uint8_t a, uint8_t b, uint8_t c, uint8_t d) {
 }
 
 struct BinFileSignature {
-    bool IsValid(const char*) const;
+    bool IsValid(const char* signature) const {
+        int32_t length = sizeof(_str);
+        for (int32_t i = 0; i < length; ++i) {
+            if (_str[i] != signature[i])
+                return false;
+        }
+
+        return true;
+    }
+
     bool IsValid(int64_t) const;
     void Set(const char*);
     const char* Get() const;
@@ -25,8 +35,17 @@ struct BinFileSignature {
 };
 
 struct BinBlockSignature {
+    bool IsValid(const char* signature) const {
+        int32_t length = sizeof(_str);
+        for (int32_t i = 0; i < length; ++i) {
+            if (_str[i] != signature[i])
+                return false;
+        }
+
+        return true;
+    }
+
     // TODO: implement these inline functions
-    bool IsValid(const char* signature) const;
     bool IsValid(int32_t signature) const;
     void Set(const char* signature);
     const char* Get() const;
@@ -46,7 +65,8 @@ struct BinVersion {
 
     bool IsValid(int, int, int) const;
     void SetPacked(uint32_t);
-    uint32_t GetPacked() const;
+
+    uint32_t GetPacked() const { return NN_MAKE_VER(major, minor, micro); }
 };
 
 template <typename T>
